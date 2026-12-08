@@ -46,3 +46,11 @@ The script writes these generated files to `results/`:
 ## Limits
 
 The OpenF1 data is sampled at roughly 3.7 Hz. The calculated values are therefore interval averages, not high-resolution measurements. The data describes a real lap, while the kinetic-energy calculation depends on a stated mass assumption.
+
+## Results and interpretation
+
+The speed trace shows repeated acceleration on Monza's long straights followed by short, intense braking intervals. The first braking event is the largest observed speed reduction: the car slows from 344 km/h to 87 km/h in 2.76 s. Its average deceleration is 2.64 g, and the model estimates that the car loses about 3.41 MJ of kinetic energy during that interval.
+
+Three other major events also have average decelerations above 2 g: event 3 (289 to 117 km/h, 2.44 g), event 5 (266 to 196 km/h, 2.61 g), and event 6 (286 to 202 km/h, 2.38 g). Event 2 is much smaller at 0.39 g and is likely a brief braking adjustment rather than a major braking zone.
+
+These values describe the car's observed deceleration. They should not be interpreted as direct measurements of brake force or brake temperature. The lost kinetic energy is removed by a combination of braking, aerodynamic drag, rolling resistance, and engine braking.
