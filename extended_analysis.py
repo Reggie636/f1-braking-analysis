@@ -68,14 +68,16 @@ def braking_events(samples):
             v_end = end["speed"] / 3.6
             deceleration = (v_start - v_end) / duration_s
             energy_loss_mj = 0.5 * CAR_MASS_KG * (v_start**2 - v_end**2) / 1_000_000
+            braking_distance_m = end["distance_m"] - start["distance_m"]
             events.append(
                 {
                     "event": len(events) + 1,
                     "start_time_s": round(start["time_s"], 2),
+                    "end_time_s": round(end["time_s"], 2),
                     "duration_s": round(duration_s, 2),
                     "speed_start_kmh": start["speed"],
                     "speed_end_kmh": end["speed"],
-                    "braking_distance_m": round(end["distance_m"] - start["distance_m"], 1),
+                    "braking_distance_m": round(braking_distance_m, 1),
                     "average_deceleration_m_s2": round(deceleration, 2),
                     "average_deceleration_g": round(deceleration / G, 2),
                     "average_net_force_kn": round(CAR_MASS_KG * deceleration / 1000, 1),
@@ -246,7 +248,8 @@ def main():
         )
 
     if VERSTAPPEN_FILE.exists():
-        plot_driver_comparison(sainz, load_lap(VERSTAPPEN_FILE))
+        verstappen = load_lap(VERSTAPPEN_FILE)
+        plot_driver_comparison(sainz, verstappen)
         print("Created Sainz-versus-Verstappen speed comparison plot.")
     else:
         print("Run py download_verstappen_data.py to add the driver comparison plot.")

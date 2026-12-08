@@ -80,3 +80,15 @@ py extended_analysis.py
 ```
 
 The figure uses separate maps so speed and braking remain easy to read: the left map colors the circuit by speed, while the right map shows brake-on segments in red and brake-off segments in green. The position coordinates are approximate and are used to show progression around the circuit, not an exact racing line.
+
+## Animated two-driver replay
+
+To create a telemetry-driven GIF replay of both fastest laps, first download Verstappen's position data and install Pillow, then run the animation script:
+
+```powershell
+py download_verstappen_location.py
+py -m pip install pillow
+py animate_lap_replay.py
+```
+
+The replay aligns each driver's recorded lap by percentage complete. It is a visual comparison of two separate qualifying laps, not a wheel-to-wheel recreation of both cars on track at the same time.
