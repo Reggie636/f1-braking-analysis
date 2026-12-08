@@ -69,3 +69,14 @@ py extended_analysis.py
 The comparison aligns each driver's telemetry by percentage of the lap completed, allowing two laps with slightly different durations to be displayed on one graph.
 
 The analysis also produces a speed-difference plot, defined as Sainz speed minus Verstappen speed at the same normalized lap percentage. Positive values show where Sainz is faster; negative values show where Verstappen is faster.
+
+## Track-map visualization
+
+To create a Monza map colored by the nearest recorded speed, run:
+
+```powershell
+py download_sainz_location.py
+py extended_analysis.py
+```
+
+The figure uses separate maps so speed and braking remain easy to read: the left map colors the circuit by speed, while the right map shows brake-on segments in red and brake-off segments in green. The position coordinates are approximate and are used to show progression around the circuit, not an exact racing line.

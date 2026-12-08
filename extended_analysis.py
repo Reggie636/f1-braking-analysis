@@ -11,12 +11,14 @@ from datetime import datetime
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
 
 
 DATA_FOLDER = Path("data")
 RESULTS_FOLDER = Path("results")
 SAINZ_FILE = DATA_FOLDER / "sainz_monza_2023_q3_fastest_lap.json"
 VERSTAPPEN_FILE = DATA_FOLDER / "verstappen_monza_2023_q3_fastest_lap.json"
+LOCATION_FILE = DATA_FOLDER / "sainz_monza_2023_q3_fastest_lap_location.json"
 CAR_MASS_KG = 798.0  # 2023 minimum car-plus-driver mass; fuel is excluded.
 G = 9.80665
 
@@ -170,6 +172,64 @@ def plot_driver_comparison(sainz, verstappen):
     plt.close(figure)
 
 
+def plot_track_map(samples, location_path):
+    """Plot the approximate circuit path colored by nearest speed sample."""
+    with location_path.open(encoding="utf-8") as file:
+        positions = json.load(file)
+    for point in positions:
+        point["timestamp"] = datetime.fromisoformat(point["date"])
+    positions.sort(key=lambda point: point["timestamp"])
+
+    car_times = [sample["timestamp"] for sample in samples]
+    def closest_car_sample(timestamp):
+        right = bisect_left(car_times, timestamp)
+        if right == 0:
+            return samples[0]
+        if right == len(samples):
+            return samples[-1]
+        before, after = samples[right - 1], samples[right]
+        if timestamp - before["timestamp"] <= after["timestamp"] - timestamp:
+            return before
+        return after
+
+    matched = [closest_car_sample(point["timestamp"]) for point in positions]
+    x = [point["x"] for point in positions]
+    y = [point["y"] for point in positions]
+    speeds = [sample["speed"] for sample in matched]
+    figure, (speed_axis, brake_axis) = plt.subplots(1, 2, figsize=(13, 6))
+
+    speed_axis.plot(x, y, color="lightgray", linewidth=2, zorder=1)
+    scatter = speed_axis.scatter(x, y, c=speeds, cmap="turbo", s=18, zorder=2)
+    colorbar = figure.colorbar(scatter, ax=speed_axis)
+    colorbar.set_label("Nearest recorded speed (km/h)")
+    speed_axis.set(title="Speed Map", xlabel="Approximate X position", ylabel="Approximate Y position")
+    speed_axis.set_aspect("equal", adjustable="box")
+
+    brake_axis.plot(x, y, color="forestgreen", linewidth=3, zorder=1)
+    for index in range(len(x) - 1):
+        brake_on = matched[index]["brake"] == 100
+        brake_axis.plot(
+            x[index : index + 2],
+            y[index : index + 2],
+            color="crimson" if brake_on else "forestgreen",
+            linewidth=3,
+            zorder=2,
+        )
+    brake_axis.set(title="Brake-State Map", xlabel="Approximate X position", ylabel="Approximate Y position")
+    brake_axis.set_aspect("equal", adjustable="box")
+    brake_axis.legend(
+        handles=[
+            Line2D([0], [0], color="crimson", linewidth=3, label="Brake on"),
+            Line2D([0], [0], color="forestgreen", linewidth=3, label="Brake off"),
+        ],
+        loc="best",
+    )
+    figure.suptitle("Carlos Sainz: 2023 Monza Q3 Fastest Lap", fontsize=16)
+    figure.tight_layout()
+    figure.savefig(RESULTS_FOLDER / "sainz_monza_speed_braking_map.png", dpi=200)
+    plt.close(figure)
+
+
 def main():
     RESULTS_FOLDER.mkdir(exist_ok=True)
     sainz = load_lap(SAINZ_FILE)
@@ -190,6 +250,12 @@ def main():
         print("Created Sainz-versus-Verstappen speed comparison plot.")
     else:
         print("Run py download_verstappen_data.py to add the driver comparison plot.")
+
+    if LOCATION_FILE.exists():
+        plot_track_map(sainz, LOCATION_FILE)
+        print("Created Monza speed and braking map.")
+    else:
+        print("Run py download_sainz_location.py to add the Monza track map.")
 
 
 if __name__ == "__main__":
