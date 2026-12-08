@@ -67,3 +67,5 @@ py extended_analysis.py
 ```
 
 The comparison aligns each driver's telemetry by percentage of the lap completed, allowing two laps with slightly different durations to be displayed on one graph.
+
+The analysis also produces a speed-difference plot, defined as Sainz speed minus Verstappen speed at the same normalized lap percentage. Positive values show where Sainz is faster; negative values show where Verstappen is faster.

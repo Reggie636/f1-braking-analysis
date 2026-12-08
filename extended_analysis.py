@@ -6,6 +6,7 @@ Run after downloading the comparison data:
 
 import csv
 import json
+from bisect import bisect_left
 from datetime import datetime
 from pathlib import Path
 
@@ -137,6 +138,35 @@ def plot_driver_comparison(sainz, verstappen):
     axis.legend()
     figure.tight_layout()
     figure.savefig(RESULTS_FOLDER / "sainz_vs_verstappen_speed.png", dpi=200)
+    plt.close(figure)
+
+    # Interpolate both traces onto the same normalized-lap grid. This exposes
+    # small differences that are hard to see when the two speed lines overlap.
+    def speed_at_lap_percent(samples, percent):
+        final_time = samples[-1]["time_s"]
+        positions = [100 * sample["time_s"] / final_time for sample in samples]
+        speeds = [sample["speed"] for sample in samples]
+        right = bisect_left(positions, percent)
+        if right == 0:
+            return speeds[0]
+        if right == len(positions):
+            return speeds[-1]
+        left = right - 1
+        fraction = (percent - positions[left]) / (positions[right] - positions[left])
+        return speeds[left] + fraction * (speeds[right] - speeds[left])
+
+    grid = [index * 0.5 for index in range(201)]
+    speed_difference = [speed_at_lap_percent(sainz, point) - speed_at_lap_percent(verstappen, point) for point in grid]
+    figure, axis = plt.subplots(figsize=(10, 4.5))
+    axis.axhline(0, color="black", linewidth=0.8)
+    axis.plot(grid, speed_difference, color="purple", linewidth=1.7)
+    axis.fill_between(grid, speed_difference, 0, where=[value >= 0 for value in speed_difference], color="crimson", alpha=0.3, label="Sainz faster")
+    axis.fill_between(grid, speed_difference, 0, where=[value < 0 for value in speed_difference], color="royalblue", alpha=0.3, label="Verstappen faster")
+    axis.set(title="Speed Difference: Sainz Minus Verstappen", xlabel="Lap completion (%)", ylabel="Speed difference (km/h)")
+    axis.grid(alpha=0.3)
+    axis.legend()
+    figure.tight_layout()
+    figure.savefig(RESULTS_FOLDER / "sainz_minus_verstappen_speed.png", dpi=200)
     plt.close(figure)
 
 
