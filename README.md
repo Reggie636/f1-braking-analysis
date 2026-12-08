@@ -34,7 +34,7 @@ The kinetic-energy calculation represents energy removed from the car, not heat 
 2. Run the script from this folder:
 
    ```powershell
-   py run_analysis.py
+   py extended_analysis.py
    ```
 
 The script writes these generated files to `results/`:
@@ -54,3 +54,16 @@ The speed trace shows repeated acceleration on Monza's long straights followed b
 Three other major events also have average decelerations above 2 g: event 3 (289 to 117 km/h, 2.44 g), event 5 (266 to 196 km/h, 2.61 g), and event 6 (286 to 202 km/h, 2.38 g). Event 2 is much smaller at 0.39 g and is likely a brief braking adjustment rather than a major braking zone.
 
 These values describe the car's observed deceleration. They should not be interpreted as direct measurements of brake force or brake temperature. The lost kinetic energy is removed by a combination of braking, aerodynamic drag, rolling resistance, and engine braking.
+
+## Extended analysis and driver comparison
+
+`extended_analysis.py` uses trapezoidal numerical integration of the speed data to estimate braking distance. It also estimates the average net longitudinal force with `F = ma` and the kinetic-energy loss during each braking interval.
+
+To download Max Verstappen's fastest lap from the same qualifying session and make a speed comparison plot, run:
+
+```powershell
+py download_verstappen_data.py
+py extended_analysis.py
+```
+
+The comparison aligns each driver's telemetry by percentage of the lap completed, allowing two laps with slightly different durations to be displayed on one graph.
